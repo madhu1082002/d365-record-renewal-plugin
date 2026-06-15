@@ -1,0 +1,35 @@
+{
+  "entityLogicalName": "new_engagement",
+
+  "titleFieldName": "new_name",
+
+  "statusFieldName": "new_statusfield",
+
+  "renewalStatusValue": 100000005,
+
+  "childResetStatusValue": 100000001,
+
+  "parentLookupFieldName": "new_parentrecordid",
+
+  "autoNumberFieldName": "new_recordnumber",
+
+  "relatedEntityConfig": {
+    "entityLogicalName": "new_relatedrows",
+    "parentLookupField": "new_parentid",
+    "fieldsToCopy": [
+      "new_field1",
+      "new_field2",
+      "new_amountfield",
+      "new_booleanfield",
+      "new_textfield"
+    ]
+  },
+
+  "skipFields": [
+    "new_approvalstatus",
+    "new_workflowisactive",
+    "new_helperfield",
+    "new_computedfield",
+    "new_submitforapproval"
+  ]
+}

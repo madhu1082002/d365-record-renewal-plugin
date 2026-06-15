@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D365 Record Renewal Plugin — Setup Guide</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f4f9; color: #1a1a2e; line-height: 1.6; }
+
+    .header { background: linear-gradient(135deg, #003d82, #001a40); color: #fff; padding: 48px 60px; }
+    .header h1 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+    .header h1 span { color: #7eb8f7; }
+    .header p { font-size: 0.92rem; opacity: 0.75; max-width: 640px; margin-bottom: 20px; }
+    .badges { display: flex; gap: 10px; flex-wrap: wrap; }
+    .badge { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); border-radius: 20px; padding: 4px 14px; font-size: 0.75rem; font-weight: 600; }
+
+    .toc { background: #fff; border-bottom: 2px solid #d0e3f7; padding: 0 60px; display: flex; overflow-x: auto; }
+    .toc a { padding: 13px 18px; font-size: 0.8rem; font-weight: 600; color: #666; text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; display: block; }
+    .toc a:hover { color: #0057b8; border-bottom-color: #7eb8f7; }
+
+    .container { max-width: 980px; margin: 0 auto; padding: 44px 24px; }
+    .section { margin-bottom: 52px; }
+    .sec-title { display: flex; align-items: center; gap: 14px; font-size: 1.1rem; font-weight: 700; color: #0057b8; margin-bottom: 20px; padding-bottom: 8px; border-bottom: 2px solid #d0e3f7; }
+    .snum { background: #0057b8; color: #fff; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 700; flex-shrink: 0; }
+
+    .card { background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); padding: 22px 28px; margin-bottom: 14px; }
+
+    .step { display: flex; gap: 14px; margin-bottom: 14px; align-items: flex-start; }
+    .step-n { background: #0057b8; color: #fff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+    .step-b h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 3px; }
+    .step-b p  { font-size: 0.84rem; color: #555; }
+    .step-b code { background: #e8f0fb; border-radius: 3px; padding: 1px 6px; font-size: 0.81rem; color: #0057b8; font-family: 'Courier New', monospace; }
+
+    .code-wrap { background: #0d1b2e; border-radius: 10px; overflow: hidden; margin: 10px 0; }
+    .code-title { background: #162840; color: #7eb8f7; padding: 8px 16px; font-size: 0.73rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .lang { background: #0057b8; color: #fff; border-radius: 4px; padding: 1px 8px; font-size: 0.67rem; }
+    .code-block { padding: 18px 22px; font-family: 'Courier New', monospace; font-size: 0.78rem; line-height: 1.75; overflow-x: auto; white-space: pre; color: #c9d8f0; }
+    .c { color: #6a9f6a; } .k { color: #7eb8f7; } .s { color: #f0a070; } .n { color: #b5d3a8; } .t { color: #e0c97a; }
+
+    .tbl { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .tbl th { background: #0057b8; color: #fff; padding: 9px 13px; text-align: left; }
+    .tbl td { padding: 9px 13px; border-bottom: 1px solid #e8eef6; vertical-align: top; }
+    .tbl tr:last-child td { border-bottom: none; }
+    .tbl tr:nth-child(even) td { background: #f5f9ff; }
+
+    .info { border-radius: 8px; padding: 13px 16px; font-size: 0.85rem; margin: 10px 0; }
+    .info-blue   { background: #e8f0ff; border-left: 4px solid #0057b8; }
+    .info-green  { background: #e8fff0; border-left: 4px solid #22a85a; }
+    .info-orange { background: #fff8e8; border-left: 4px solid #f0a030; }
+    .info-red    { background: #fff0f0; border-left: 4px solid #cc3333; }
+
+    .file-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+    .file-card { background: #f5f9ff; border: 1px solid #d0e3f7; border-radius: 8px; padding: 14px 16px; font-size: 0.84rem; }
+    .file-card .fname { font-family: 'Courier New', monospace; font-weight: 700; color: #0057b8; font-size: 0.83rem; margin-bottom: 4px; }
+    .file-card p { color: #555; font-size: 0.81rem; }
+
+    footer { background: #0d1b2e; color: #7a90b8; text-align: center; padding: 22px; font-size: 0.79rem; margin-top: 48px; }
+    footer strong { color: #c9d8f0; }
+
+    @media(max-width:680px) {
+      .header { padding: 28px 20px; }
+      .container { padding: 24px 14px; }
+      .file-grid { grid-template-columns: 1fr; }
+      .toc { padding: 0 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>D365 Record Renewal Plugin <span>Setup Guide</span></h1>
+  <p>A fully generic, configuration-driven renewal mechanism for any Dynamics 365 / Dataverse entity. No code changes required — everything is configured via JSON.</p>
+  <div class="badges">
+    <span class="badge">✅ Any Entity</span>
+    <span class="badge">⚙️ JSON Config</span>
+    <span class="badge">📦 C# Plugin</span>
+    <span class="badge">🖥️ JavaScript</span>
+    <span class="badge">.NET 4.7.1</span>
+    <span class="badge">D365 / Dataverse</span>
+  </div>
+</div>
+
+<nav class="toc">
+  <a href="#files">Package Files</a>
+  <a href="#prereq">Pre-requisites</a>
+  <a href="#step1">1. Lookup Field</a>
+  <a href="#step2">2. Custom Action</a>
+  <a href="#step3">3. Build Plugin</a>
+  <a href="#step4">4. Register PRT</a>
+  <a href="#step5">5. Configure JSON</a>
+  <a href="#step6">6. JS Upload</a>
+  <a href="#step7">7. Form Binding</a>
+  <a href="#step8">8. Test</a>
+  <a href="#config-ref">Config Reference</a>
+  <a href="#troubleshoot">Troubleshoot</a>
+</nav>
+
+<div class="container">
+
+  <!-- FILES -->
+  <div class="section" id="files">
+    <div class="sec-title"><div class="snum">📦</div>Package Files</div>
+    <div class="file-grid">
+      <div class="file-card"><div class="fname">Plugin/RecordRenewalAction.cs</div><p>Core C# plugin — generic renewal logic, reads config from JSON</p></div>
+      <div class="file-card"><div class="fname">Plugin/RenewalConfiguration.cs</div><p>Configuration class — deserialises and validates the JSON config</p></div>
+      <div class="file-card"><div class="fname">Plugin/D365.RecordRenewal.Plugin.csproj</div><p>Visual Studio project file — .NET 4.7.1, signed assembly</p></div>
+      <div class="file-card"><div class="fname">Plugin/packages.config</div><p>NuGet packages — Microsoft.CrmSdk.CoreAssemblies 9.0.2.60</p></div>
+      <div class="file-card"><div class="fname">JavaScript/RecordRenewal.js</div><p>Generic JS handler — popup, action call, PCF refresh, navigation</p></div>
+      <div class="file-card"><div class="fname">Configuration/renewal-config-sample.json</div><p>Sample configuration — copy and fill in your values</p></div>
+      <div class="file-card"><div class="fname">Documentation/setup-guide.html</div><p>This file — complete step-by-step setup guide</p></div>
+      <div class="file-card"><div class="fname">README.md</div><p>Package overview and quick start reference</p></div>
+    </div>
+  </div>
+
+  <!-- PREREQS -->
+  <div class="section" id="prereq">
+    <div class="sec-title"><div class="snum">⚠️</div>Pre-requisites</div>
+    <div class="card">
+      <table class="tbl">
+        <thead><tr><th>Requirement</th><th>Details</th></tr></thead>
+        <tbody>
+          <tr><td>Dynamics 365 / Dataverse</td><td>Online environment with System Customizer or System Administrator role</td></tr>
+          <tr><td>Visual Studio 2019 or 2022</td><td>Community edition is fine</td></tr>
+          <tr><td>.NET Framework 4.7.1</td><td>Must be installed (already present on Windows 10/11)</td></tr>
+          <tr><td>Plugin Registration Tool</td><td>Via XrmToolBox or NuGet package Microsoft.CrmSdk.XrmTooling.PluginRegistrationTool</td></tr>
+          <tr><td>Power Apps access</td><td>make.powerapps.com access to your solution</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="section" id="step1">
+    <div class="sec-title"><div class="snum">1</div>Create the Parent Lookup Field</div>
+    <div class="card">
+      <div class="info info-orange">This is a self-referential lookup — the entity points to itself. Must be created BEFORE deploying the plugin.</div>
+      <div class="step" style="margin-top:14px;">
+        <div class="step-n">1</div>
+        <div class="step-b"><h4>Go to Power Apps → Tables → Your Entity → Columns</h4><p>Click <strong>Add column</strong></p></div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div class="step-b">
+          <h4>Configure the column</h4>
+          <p>Display name: <code>Parent Record</code> (or similar)<br>
+          Data type: <code>Lookup</code><br>
+          Related table: <strong>same entity</strong> (self-referential)<br>
+          Note the auto-generated logical name (e.g. <code>new_parentrecordid</code>)</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div class="step-b"><h4>Save and Publish</h4><p>Copy the logical name — you will need it in the JSON config as <code>parentLookupFieldName</code></p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="section" id="step2">
+    <div class="sec-title"><div class="snum">2</div>Create the Custom Action</div>
+    <div class="card">
+      <div class="step">
+        <div class="step-n">1</div>
+        <div class="step-b"><h4>Power Apps → Your Solution → New → Automation → Process</h4>
+        <p>Display name: <code>Renew Record</code> (or any name)<br>
+        Unique name: <code>{prefix}_RenewRecord</code> (note the full name including prefix)<br>
+        Category: <code>Action</code><br>
+        Entity: <strong>Your entity</strong></p></div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div class="step-b"><h4>Add Output Parameter</h4>
+        <p>Click Process Arguments → Add:<br>
+        Name: <code>childRecordId</code><br>
+        Direction: <code>Output</code><br>
+        Type: <code>String</code></p></div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div class="step-b"><h4>Save → Activate</h4>
+        <p>Note the full unique name (e.g. <code>new_RenewRecord</code> or <code>new_new_RenewRecord</code>) — use this in the JS <code>CONFIG.customActionName</code></p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="section" id="step3">
+    <div class="sec-title"><div class="snum">3</div>Build the C# Plugin</div>
+    <div class="card">
+      <div class="step">
+        <div class="step-n">1</div>
+        <div class="step-b"><h4>Open Visual Studio → Open Project</h4>
+        <p>File → Open → Project/Solution → Browse to <code>Plugin/D365.RecordRenewal.Plugin.csproj</code></p></div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div class="step-b"><h4>Restore NuGet packages</h4>
+        <p>Tools → NuGet Package Manager → Package Manager Console → run:</p></div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-title"><span class="lang">CMD</span> Package Manager Console</div>
+        <div class="code-block">Update-Package Microsoft.CrmSdk.CoreAssemblies -Reinstall</div>
+      </div>
+      <div class="step" style="margin-top:10px;">
+        <div class="step-n">3</div>
+        <div class="step-b"><h4>Generate a strong name key</h4>
+        <p>Project → Properties → Signing → ✅ Sign the assembly → New Key File<br>
+        Name: <code>D365.RecordRenewal.Plugin.snk</code> · No password</p></div>
+      </div>
+      <div class="step">
+        <div class="step-n">4</div>
+        <div class="step-b"><h4>Build in Release mode</h4>
+        <p>Top toolbar: change <code>Debug</code> → <code>Release</code><br>
+        Build → Build Solution (Ctrl+Shift+B)<br>
+        Confirm: <strong>Build succeeded</strong></p></div>
+      </div>
+      <div class="step">
+        <div class="step-n">5</div>
+        <div class="step-b"><h4>Find the DLL</h4>
+        <p>Location: <code>Plugin\bin\Release\D365.RecordRenewal.Plugin.dll</code></p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="section" id="step4">
+    <div class="sec-title"><div class="snum">4</div>Register in Plugin Registration Tool</div>
+    <div class="card">
+      <div class="step">
+        <div class="step-n">1</div>
+        <div class="step-b"><h4>Open PRT → Connect to your D365 environment</h4></div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div class="step-b"><h4>Register → Register New Assembly</h4>
+        <p>Browse to: <code>D365.RecordRenewal.Plugin.dll</code><br>
+        Isolation Mode: <code>Sandbox</code><br>
+        Location: <code>Database</code><br>
+        Click: <strong>Register Selected Plugins</strong></p></div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div class="step-b"><h4>Register New Step on RecordRenewalAction</h4></div>
+      </div>
+      <div class="card" style="background:#f5f9ff;border:1px solid #d0e3f7;">
+        <table class="tbl">
+          <thead><tr><th>Field</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Message</td><td><code>{your_custom_action_unique_name}</code> e.g. <code>new_RenewRecord</code></td></tr>
+            <tr><td>Primary Entity</td><td><code>{your_entity_logical_name}</code></td></tr>
+            <tr><td>Stage</td><td>Post-operation (40)</td></tr>
+            <tr><td>Execution Mode</td><td>Synchronous</td></tr>
+            <tr><td>Execution Order</td><td>1</td></tr>
+            <tr><td><strong>Unsecure Configuration</strong></td><td><strong>Paste your JSON config here ← important</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="section" id="step5">
+    <div class="sec-title"><div class="snum">5</div>Configure the JSON</div>
+    <div class="card">
+      <p style="font-size:0.88rem;margin-bottom:12px;">Copy the sample below, fill in your values, and paste into the <strong>Unsecure Configuration</strong> field of the Plugin Step in PRT.</p>
+      <div class="code-wrap">
+        <div class="code-title"><span class="lang">JSON</span> Unsecure Configuration — paste into Plugin Step</div>
+        <div class="code-block">{
+  <span class="s">"entityLogicalName"</span>:      <span class="s">"new_myentity"</span>,
+  <span class="s">"titleFieldName"</span>:          <span class="s">"new_name"</span>,
+  <span class="s">"statusFieldName"</span>:         <span class="s">"new_mystatus"</span>,
+  <span class="s">"renewalStatusValue"</span>:      <span class="n">100000005</span>,
+  <span class="s">"childResetStatusValue"</span>:   <span class="n">100000001</span>,
+  <span class="s">"parentLookupFieldName"</span>:   <span class="s">"new_parentrecordid"</span>,
+  <span class="s">"autoNumberFieldName"</span>:     <span class="s">"new_recordnumber"</span>,
+
+  <span class="c">// Optional: copy related child table rows</span>
+  <span class="s">"relatedEntityConfig"</span>: {
+    <span class="s">"entityLogicalName"</span>:  <span class="s">"new_relatedrows"</span>,
+    <span class="s">"parentLookupField"</span>:  <span class="s">"new_parentid"</span>,
+    <span class="s">"fieldsToCopy"</span>: [
+      <span class="s">"new_field1"</span>,
+      <span class="s">"new_amountfield"</span>,
+      <span class="s">"new_booleanfield"</span>
+    ]
+  },
+
+  <span class="c">// Fields to skip in addition to system fields</span>
+  <span class="s">"skipFields"</span>: [
+    <span class="s">"new_approvalstatus"</span>,
+    <span class="s">"new_workflowactive"</span>,
+    <span class="s">"new_helperfield"</span>
+  ]
+}</div>
+      </div>
+      <div class="info info-orange" style="margin-top:8px;">Remove the <code>relatedEntityConfig</code> block entirely if you have no related rows to copy. Remove <code>autoNumberFieldName</code> if not applicable.</div>
+    </div>
+  </div>
+
+  <!-- STEP 6 -->
+  <div class="section" id="step6">
+    <div class="sec-title"><div class="snum">6</div>Configure & Upload JavaScript</div>
+    <div class="card">
+      <div class="step">
+        <div class="step-n">1</div>
+        <div class="step-b"><h4>Open RecordRenewal.js — edit the CONFIG block at the top</h4></div>
+      </div>
+      <div class="code-wrap">
+        <div class="code-title"><span class="lang">JS</span> RecordRenewal.js — CONFIG block to edit</div>
+        <div class="code-block"><span class="k">var</span> CONFIG = {
+    entityLogicalName:    <span class="s">"new_myentity"</span>,        <span class="c">// ← your entity</span>
+    statusFieldName:      <span class="s">"new_mystatus"</span>,         <span class="c">// ← your status field</span>
+    renewalStatusValue:   <span class="n">100000005</span>,             <span class="c">// ← renewal option set value</span>
+    customActionName:     <span class="s">"new_RenewRecord"</span>,      <span class="c">// ← exact Custom Action unique name</span>
+    outputParamName:      <span class="s">"childRecordId"</span>,       <span class="c">// ← output param (keep as-is)</span>
+    parentLookupField:    <span class="s">"new_parentrecordid"</span>,  <span class="c">// ← parent lookup you created</span>
+    pcfTriggerField:      <span class="s">"new_projectcount"</span>,    <span class="c">// ← field that triggers PCF refresh (or null)</span>
+    popupTitle:           <span class="s">"Record Renewal"</span>,
+    popupText:            <span class="s">"A copy will be created with prefilled fields."</span>,
+    popupConfirmLabel:    <span class="s">"OK"</span>,
+    popupCancelLabel:     <span class="s">"Cancel"</span>,
+    loadingMessage:       <span class="s">"Creating renewal record..."</span>
+};</div>
+      </div>
+      <div class="step" style="margin-top:12px;">
+        <div class="step-n">2</div>
+        <div class="step-b"><h4>Upload as Web Resource in Power Apps</h4>
+        <p>Solution → New → Web Resource<br>
+        Display Name: <code>RecordRenewal</code> (or your prefix e.g. <code>new_RecordRenewal</code>)<br>
+        Type: <code>Script (JS)</code><br>
+        Upload file → Save → Publish</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 7 -->
+  <div class="section" id="step7">
+    <div class="sec-title"><div class="snum">7</div>Bind to the Entity Main Form</div>
+    <div class="card">
+      <div class="step">
+        <div class="step-n">1</div>
+        <div class="step-b"><h4>Open the entity Main Form in edit mode</h4>
+        <p>Tables → Your Entity → Forms → Main Form → Edit</p></div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div class="step-b"><h4>Add web resource to Form Libraries</h4>
+        <p>Form Libraries → Add → search <code>RecordRenewal</code> → Add</p></div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div class="step-b"><h4>Bind Form On Load</h4>
+        <p>Form Properties → Events → On Load → Add:<br>
+        Library: <code>RecordRenewal</code><br>
+        Function: <code>RecordRenewal.onFormLoad</code><br>
+        ✅ Pass execution context as first parameter</p></div>
+      </div>
+      <div class="step">
+        <div class="step-n">4</div>
+        <div class="step-b"><h4>Bind Status Field On Change</h4>
+        <p>Click your status field → Field Properties → Events → On Change → Add:<br>
+        Library: <code>RecordRenewal</code><br>
+        Function: <code>RecordRenewal.onStatusChange</code><br>
+        ✅ Pass execution context as first parameter</p></div>
+      </div>
+      <div class="step">
+        <div class="step-n">5</div>
+        <div class="step-b"><h4>Save form → Publish All Customizations</h4></div>
+      </div>
+    </div>
+    <div class="info info-blue">
+      <strong>Summary of bindings:</strong><br>
+      Form On Load → <code>RecordRenewal.onFormLoad</code><br>
+      Status field On Change → <code>RecordRenewal.onStatusChange</code>
+    </div>
+  </div>
+
+  <!-- STEP 8 -->
+  <div class="section" id="step8">
+    <div class="sec-title"><div class="snum">8</div>Test End-to-End</div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <table class="tbl">
+        <thead><tr><th>Test</th><th>Expected Result</th></tr></thead>
+        <tbody>
+          <tr><td>Select renewal status on a record</td><td>Confirmation popup appears</td></tr>
+          <tr><td>Click Cancel</td><td>Status reverts, no record created</td></tr>
+          <tr><td>Click OK</td><td>Loading spinner shows</td></tr>
+          <tr><td>After OK</td><td>Child record opens in edit mode</td></tr>
+          <tr><td>Child title</td><td>"Original Title V1"</td></tr>
+          <tr><td>All fields on child</td><td>Copied from parent</td></tr>
+          <tr><td>Related rows on child (if configured)</td><td>All rows copied</td></tr>
+          <tr><td>Parent lookup on child</td><td>Points to parent record</td></tr>
+          <tr><td>Child status</td><td>Reset to childResetStatusValue</td></tr>
+          <tr><td>Parent status</td><td>Updated to renewalStatusValue</td></tr>
+          <tr><td>Second renewal</td><td>Title = "Original Title V2"</td></tr>
+          <tr><td>Two tabs at same time</td><td>No duplicate — both see same child</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CONFIG REFERENCE -->
+  <div class="section" id="config-ref">
+    <div class="sec-title"><div class="snum">📋</div>Configuration Reference</div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <table class="tbl">
+        <thead><tr><th>JSON Key</th><th>Required</th><th>Description</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td><code>entityLogicalName</code></td><td>✅</td><td>Entity logical name</td><td><code>new_engagement</code></td></tr>
+          <tr><td><code>titleFieldName</code></td><td>✅</td><td>Title field — gets versioned V1/V2</td><td><code>new_name</code></td></tr>
+          <tr><td><code>statusFieldName</code></td><td>✅</td><td>Status OptionSet field logical name</td><td><code>new_status</code></td></tr>
+          <tr><td><code>renewalStatusValue</code></td><td>✅</td><td>Integer value that triggers renewal</td><td><code>100000005</code></td></tr>
+          <tr><td><code>childResetStatusValue</code></td><td>✅</td><td>Status value set on child record</td><td><code>100000001</code></td></tr>
+          <tr><td><code>parentLookupFieldName</code></td><td>✅</td><td>Self-referential lookup field</td><td><code>new_parentrecordid</code></td></tr>
+          <tr><td><code>autoNumberFieldName</code></td><td>❌</td><td>Auto-number field — cleared on child</td><td><code>new_recordnumber</code></td></tr>
+          <tr><td><code>relatedEntityConfig</code></td><td>❌</td><td>Config for copying related rows</td><td>See sample JSON</td></tr>
+          <tr><td><code>skipFields</code></td><td>❌</td><td>Extra fields to skip when cloning</td><td><code>["new_flag1"]</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="info info-green" style="margin-top:10px;">
+      <strong>System fields always skipped automatically:</strong> createdon, createdby, modifiedon, modifiedby, versionnumber, statecode, statuscode, owningteam, owningbusinessunit, importsequencenumber — no need to add these to skipFields.
+    </div>
+  </div>
+
+  <!-- TROUBLESHOOT -->
+  <div class="section" id="troubleshoot">
+    <div class="sec-title"><div class="snum">🔧</div>Troubleshooting</div>
+    <div class="card">
+      <table class="tbl">
+        <thead><tr><th>Error / Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Cannot read properties of undefined (reading 'structuralProperty')</td>
+            <td>Missing structuralProperty in JS getMetadata</td>
+            <td>Ensure <code>structuralProperty: 5</code> is in parameterTypes — already included in RecordRenewal.js</td>
+          </tr>
+          <tr>
+            <td>Plugin assembly targets version X not supported</td>
+            <td>Wrong .NET framework version</td>
+            <td>Ensure project targets exactly .NET 4.7.1. D365 does not support 4.7.2 or higher.</td>
+          </tr>
+          <tr>
+            <td>No configuration found</td>
+            <td>JSON not in Unsecure Config field</td>
+            <td>In PRT, right-click the Step → Update → paste JSON into Unsecure Configuration field</td>
+          </tr>
+          <tr>
+            <td>Plugin configuration errors: entityLogicalName is required</td>
+            <td>JSON is empty or field missing</td>
+            <td>Check the JSON in Unsecure Config. All required fields must be present.</td>
+          </tr>
+          <tr>
+            <td>Child record created but related rows missing</td>
+            <td>relatedEntityConfig not set or field names wrong</td>
+            <td>Check entityLogicalName and parentLookupField in relatedEntityConfig. View Plugin Trace Log for details.</td>
+          </tr>
+          <tr>
+            <td>PCF grid shows empty on child load</td>
+            <td>PCF not re-rendering on form load</td>
+            <td>Set <code>pcfTriggerField</code> in JS CONFIG to the field that controls the PCF visibility. onFormLoad will fire onChange on it.</td>
+          </tr>
+          <tr>
+            <td>Duplicate child records</td>
+            <td>Concurrency guard not working</td>
+            <td>Ensure plugin step is Synchronous Post-operation. The concurrency guard checks parent status before creating child.</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="info info-blue" style="margin-top:12px;">
+        <strong>Plugin Trace Log:</strong> D365 → Settings (gear icon) → Advanced Settings → Settings → Plugin Trace Log. Find your Custom Action name to see full trace output.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <strong>D365 Record Renewal Plugin — Setup Guide</strong><br>
+  Generic · Configuration-driven · Works with any Dynamics 365 / Dataverse entity
+</footer>
+
+</body>
+</html>
